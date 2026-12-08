@@ -1,35 +1,37 @@
-/* 试验场工作台 /console/lab 专用样式：双主题语法高亮、三栏工作区、自适应窄屏切换 */
+/* 试验场工作台 /console/lab 专用样式：浅/深双主题语法高亮、三栏工作区、自适应窄屏切换 */
 
 /* 主题语法高亮配色变量 */
-[data-theme="paper"] {
-  --ce-bg: #faf8f3;
-  --ce-gutter-bg: #f1efe8;
-  --ce-sel: rgba(217, 58, 23, 0.16);
-  --tok-kw: #b92b0e;
-  --tok-str: #1b6e44;
-  --tok-num: #9a4e00;
-  --tok-com: #858078;
-  --tok-fn: #185899;
-  --tok-type: #6b3fa0;
-  --tok-tag: #a62614;
-  --tok-attr: #1e5f74;
-  --tok-punc: #5b5852;
-  --tok-op: #8f3218;
+:root,
+[data-theme="light"] {
+  --ce-bg: #fafafa;
+  --ce-gutter-bg: #f4f4f5;
+  --ce-sel: oklch(76.8% 0.233 130.85 / 0.24);
+  --tok-kw: #cf222e;
+  --tok-str: #116329;
+  --tok-num: #953800;
+  --tok-com: #6e7781;
+  --tok-fn: #0550ae;
+  --tok-type: #6639ba;
+  --tok-tag: #116329;
+  --tok-attr: #0a3069;
+  --tok-punc: #57606a;
+  --tok-op: #953800;
 }
 
-[data-theme="blueprint"] {
-  --ce-bg: #08172e;
-  --ce-gutter-bg: #0a1b36;
-  --ce-sel: rgba(94, 211, 255, 0.22);
-  --tok-kw: #ff8e6e;
-  --tok-str: #7ee787;
+.dark,
+[data-theme="dark"] {
+  --ce-bg: #111114;
+  --ce-gutter-bg: #16161a;
+  --ce-sel: oklch(76.8% 0.233 130.85 / 0.22);
+  --tok-kw: #ff7b72;
+  --tok-str: #a5d6ff;
   --tok-num: #f2cc60;
-  --tok-com: #6e8bb2;
-  --tok-fn: #6cb6ff;
-  --tok-type: #d2a8ff;
+  --tok-com: #8b949e;
+  --tok-fn: #d2a8ff;
+  --tok-type: #79c0ff;
   --tok-tag: #7ee787;
-  --tok-attr: #79c0ff;
-  --tok-punc: #91add6;
+  --tok-attr: #a3e635;
+  --tok-punc: #9ca3af;
   --tok-op: #ffa657;
 }
 
@@ -54,7 +56,7 @@
   justify-content: space-between;
   gap: 8px 14px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--soft-line);
+  border-bottom: 1px solid var(--ld-soft-line);
 }
 
 .ed-tb-left,
@@ -83,35 +85,38 @@
 .ed-state {
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--ld-muted);
   white-space: nowrap;
 }
 
 .ed-state.dirty::after {
   content: " · 未保存更改";
-  color: var(--accent);
+  color: var(--ld-brand-text);
+  font-weight: 600;
 }
 
 .btn.primary {
-  background: var(--accent);
-  color: var(--accent-fg);
-  border-color: var(--accent);
+  background: var(--ld-brand);
+  color: var(--ld-brand-fg);
+  border-color: var(--ld-brand);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 1px 3px rgba(0, 0, 0, .14);
 }
 
-.btn.primary:hover {
-  color: var(--accent-fg);
-  filter: brightness(1.08);
+.btn.primary:hover:not(:disabled) {
+  background: var(--ld-brand);
+  filter: brightness(1.04);
 }
 
 .btn.primary kbd {
-  color: inherit;
-  border-color: currentColor;
-  opacity: 0.85;
+  color: var(--ld-brand-fg);
+  background: color-mix(in srgb, var(--ld-brand-fg) 10%, transparent);
+  border-color: color-mix(in srgb, var(--ld-brand-fg) 22%, transparent);
 }
 
-.btn.danger:hover {
-  color: var(--accent);
-  border-color: var(--accent);
+.btn.danger:hover:not(:disabled) {
+  color: var(--ld-danger);
+  border-color: var(--ld-danger);
 }
 
 .btn.btn-xs {
@@ -119,6 +124,7 @@
   padding: 0 9px;
   font-size: 12px;
   gap: 4px;
+  border-radius: var(--ld-radius-sm);
 }
 
 .btn[hidden] {
@@ -145,18 +151,20 @@ a.btn {
 }
 
 .ed-msg.err {
-  color: var(--accent);
+  color: var(--ld-danger);
 }
 
 .ed-msg.ok {
-  color: var(--muted);
+  color: var(--ld-ok);
 }
 
 /* 实验元数据折叠面板 */
 .lab-meta-panel {
-  border: 1px solid var(--line);
-  background: var(--card);
-  padding: 12px 16px;
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-card);
+  background: var(--ld-card);
+  box-shadow: var(--ld-shadow-card);
+  padding: 14px 18px;
   min-width: 0;
 }
 
@@ -171,27 +179,27 @@ a.btn {
 .lab-meta-title {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 8px 12px;
   min-width: 0;
 }
 
 .lab-meta-title strong {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .lab-meta-summary {
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--ld-muted);
   overflow-wrap: anywhere;
 }
 
 .lab-meta-form {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--soft-line);
+  border-top: 1px solid var(--ld-soft-line);
 }
 
 .lab-meta-form[hidden] {
@@ -206,8 +214,9 @@ a.btn {
   gap: 8px;
   padding: 8px 12px;
   margin-bottom: 12px;
-  border: 1px dashed var(--accent);
-  background: var(--panel);
+  border: 1px dashed var(--ld-brand);
+  border-radius: var(--ld-radius-sm);
+  background: var(--ld-brand-soft);
   font-family: var(--mono);
   font-size: 12px;
 }
@@ -250,7 +259,7 @@ a.btn {
 .fld > span {
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--ld-muted);
 }
 
 .fld input[type="text"],
@@ -261,11 +270,12 @@ a.btn {
   width: 100%;
   min-width: 0;
   padding: 6px 10px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--fg);
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-sm);
+  background: var(--ld-panel);
+  color: var(--ld-fg);
   font-size: 14px;
-  border-radius: 0;
+  transition: border-color .15s, box-shadow .15s;
 }
 
 .fld input[type="text"],
@@ -289,7 +299,8 @@ a.btn {
 .fld select:focus,
 .fld textarea:focus {
   outline: 0;
-  border-color: var(--accent);
+  border-color: var(--ld-brand);
+  box-shadow: 0 0 0 3px var(--ld-brand-soft);
 }
 
 .lab-check {
@@ -298,15 +309,16 @@ a.btn {
   gap: 8px;
   height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-sm);
+  background: var(--ld-panel);
   font-size: 13px;
   cursor: pointer;
   user-select: none;
 }
 
 .lab-check input[type="checkbox"] {
-  accent-color: var(--accent);
+  accent-color: var(--ld-brand);
   width: 15px;
   height: 15px;
 }
@@ -322,36 +334,41 @@ a.btn {
 
 .lab-view-modes {
   display: none;
-  border: 1px solid var(--line);
-  background: var(--card);
-  padding: 2px;
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-pill);
+  background: var(--ld-panel);
+  padding: 3px;
   gap: 2px;
 }
 
 .lab-view-modes .view-btn {
   border: 0;
+  border-radius: var(--ld-radius-pill);
   background: none;
   padding: 0 12px;
   height: 28px;
   font-size: 12px;
   font-family: var(--mono);
-  color: var(--muted);
+  color: var(--ld-muted);
   cursor: pointer;
+  transition: color .14s, background-color .14s;
 }
 
 .lab-view-modes .view-btn:hover {
-  color: var(--fg);
+  color: var(--ld-fg);
 }
 
 .lab-view-modes .view-btn.is-active {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--ld-card);
+  color: var(--ld-fg);
+  font-weight: 600;
+  box-shadow: var(--ld-shadow-tactile);
 }
 
 .lab-m-tabs {
   display: flex;
   width: 100%;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--ld-soft-line);
 }
 
 .lab-m-tabs button {
@@ -360,14 +377,14 @@ a.btn {
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: var(--muted);
+  color: var(--ld-muted);
   font-size: 13px;
   cursor: pointer;
 }
 
 .lab-m-tabs button[aria-selected="true"] {
-  color: var(--fg);
-  border-bottom-color: var(--accent);
+  color: var(--ld-fg);
+  border-bottom-color: var(--ld-brand);
   font-weight: 600;
 }
 
@@ -383,8 +400,10 @@ a.btn {
 .lab-pane {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  background: var(--card);
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-card);
+  background: var(--ld-card);
+  box-shadow: var(--ld-shadow-card);
   min-width: 0;
   min-height: 540px;
   overflow: hidden;
@@ -397,8 +416,8 @@ a.btn {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--soft-line);
-  background: var(--panel);
+  border-bottom: 1px solid var(--ld-soft-line);
+  background: var(--ld-panel);
   min-height: 44px;
 }
 
@@ -408,7 +427,7 @@ a.btn {
   gap: 8px;
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--ld-muted);
   min-width: 0;
   overflow: hidden;
 }
@@ -428,11 +447,13 @@ a.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 6px;
+  padding: 0 7px;
   height: 18px;
   font-size: 11px;
-  border: 1px solid var(--soft-line);
-  color: var(--fg);
+  border: 1px solid var(--ld-soft-line);
+  border-radius: var(--ld-radius-pill);
+  background: var(--ld-card);
+  color: var(--ld-fg);
 }
 
 /* 左栏：文件树列表 */
@@ -441,12 +462,13 @@ a.btn {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  padding: 4px;
 }
 
 .lab-file-empty {
   padding: 20px 12px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--ld-muted);
   text-align: center;
 }
 
@@ -455,23 +477,22 @@ a.btn {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--soft-line);
+  padding: 8px 10px;
+  border-radius: var(--ld-radius-sm);
   cursor: pointer;
   font-family: var(--mono);
   font-size: 12.5px;
   min-width: 0;
+  transition: background-color .12s;
 }
 
 .lab-file-item:hover {
-  background: var(--card-hover);
+  background: var(--ld-card-hover);
 }
 
 .lab-file-item.is-active {
-  background: var(--card-hover);
-  border-left: 3px solid var(--accent);
-  padding-left: 9px;
-  color: var(--fg);
+  background: var(--ld-brand-soft);
+  color: var(--ld-brand-text);
   font-weight: 600;
 }
 
@@ -499,37 +520,38 @@ a.btn {
 .file-badge {
   font-size: 10px;
   line-height: 1.4;
-  padding: 0 4px;
-  border: 1px solid var(--line);
+  padding: 0 5px;
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-pill);
   font-weight: 500;
 }
 
 .file-badge.entry {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--ld-brand);
+  color: var(--ld-brand-text);
 }
 
 .file-badge.cover {
   border-style: dashed;
-  color: var(--muted);
+  color: var(--ld-muted);
 }
 
 .file-badge.dirty {
   border: 0;
-  color: var(--accent);
+  color: var(--ld-brand-text);
   font-size: 12px;
 }
 
 .lab-file-size {
   font-size: 11px;
-  color: var(--muted);
+  color: var(--ld-muted);
   white-space: nowrap;
   flex: none;
 }
 
 /* 中栏：语法高亮代码编辑器 (.ce-*) */
 .lab-active-file {
-  color: var(--fg);
+  color: var(--ld-fg);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -571,8 +593,8 @@ a.btn {
   flex: none;
   padding: 14px 8px 14px 4px;
   background: var(--ce-gutter-bg);
-  border-right: 1px solid var(--soft-line);
-  color: var(--muted);
+  border-right: 1px solid var(--ld-soft-line);
+  color: var(--ld-muted);
   font-family: var(--mono);
   font-size: 13px;
   line-height: 21px;
@@ -611,7 +633,7 @@ a.btn {
 
 .ce-hl {
   pointer-events: none;
-  color: var(--fg);
+  color: var(--ld-fg);
   background: transparent;
   z-index: 1;
 }
@@ -625,7 +647,7 @@ a.btn {
 .ce-input {
   z-index: 2;
   color: transparent;
-  caret-color: var(--accent);
+  caret-color: var(--ld-brand);
   background: transparent;
   resize: none;
   -webkit-text-fill-color: transparent;
@@ -647,15 +669,15 @@ a.btn {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 12px;
-  border-top: 1px solid var(--soft-line);
-  background: var(--panel);
+  border-top: 1px solid var(--ld-soft-line);
+  background: var(--ld-panel);
   font-family: var(--mono);
   font-size: 11.5px;
-  color: var(--muted);
+  color: var(--ld-muted);
 }
 
 .ce-status-file.is-dirty {
-  color: var(--accent);
+  color: var(--ld-brand-text);
   font-weight: 600;
 }
 
@@ -692,8 +714,9 @@ a.btn {
 .lab-asset-img-wrap {
   max-width: 100%;
   max-height: 420px;
-  border: 1px solid var(--soft-line);
-  background: repeating-conic-gradient(var(--soft-line) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+  border: 1px solid var(--ld-soft-line);
+  border-radius: var(--ld-radius-md);
+  background: repeating-conic-gradient(var(--ld-soft-line) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
   padding: 8px;
   display: flex;
   align-items: center;
@@ -715,17 +738,17 @@ a.btn {
   gap: 10px;
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--ld-muted);
 }
 
 .lab-asset-note {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ld-muted);
 }
 
 /* 右栏：实时预览 iframe */
 .lab-pv-url {
-  color: var(--fg);
+  color: var(--ld-fg);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -758,7 +781,7 @@ a.btn {
   display: grid;
   place-items: center;
   padding: 24px;
-  color: var(--muted);
+  color: var(--ld-muted);
   background: var(--ce-bg);
   font-size: 13px;
   text-align: center;
@@ -775,8 +798,9 @@ a.btn {
   z-index: 60;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
-  border: 2px dashed var(--accent);
+  background: color-mix(in srgb, var(--ld-bg) 84%, transparent);
+  backdrop-filter: blur(8px);
+  border: 2px dashed var(--ld-brand);
   pointer-events: none;
 }
 
@@ -786,7 +810,7 @@ a.btn {
 
 .drop > div {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
   padding: 0 20px;
 }
@@ -795,7 +819,7 @@ a.btn {
   display: block;
   margin-top: 6px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--ld-muted);
   font-weight: 400;
 }
 

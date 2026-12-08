@@ -1,79 +1,83 @@
-/* 简历页 /resume/ 与控制台预览。两套主题 + 打印（A4 白底黑字）。 */
+/* 简历页 /resume/ 与控制台预览。浅/深双主题 + 打印（A4 白底黑字）。 */
 .rs-main { padding-top: 24px; padding-bottom: 32px; }
-.rs-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; max-width: 1080px; margin: 0 auto 8px; }
-.rs { max-width: 1080px; margin: 0 auto; padding: 8px 0 0; min-width: 0; overflow-wrap: anywhere; }
-[data-theme="blueprint"] .rs { padding: 28px 28px 32px; border: 1px solid var(--soft-line); background: var(--card); position: relative; }
-[data-theme="blueprint"] .rs::before, [data-theme="blueprint"] .rs::after { content: ""; position: absolute; width: 9px; height: 9px; border: 0 solid var(--accent); pointer-events: none; }
-[data-theme="blueprint"] .rs::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-[data-theme="blueprint"] .rs::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-.rs-note { color: var(--muted); font-size: 15px; padding: 32px 0; text-align: center; }
+.rs-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; max-width: 1080px; margin: 0 auto 12px; }
+.rs {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 32px 34px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: var(--ld-card);
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-card);
+  box-shadow: var(--ld-shadow-card);
+}
+@media (max-width: 640px) {
+  .rs { padding: 20px 18px 24px; }
+}
+.rs-note { color: var(--ld-muted); font-size: 15px; padding: 32px 0; text-align: center; }
 
-.rs-head { container-type: inline-size; padding-bottom: 20px; border-bottom: 2px solid var(--line); }
-[data-theme="blueprint"] .rs-head { border-bottom: 1px solid var(--line); }
+.rs-head { container-type: inline-size; padding-bottom: 20px; border-bottom: 1px solid var(--ld-line); }
 .rs-head-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .rs-id { min-width: 0; }
-.rs-name { font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(32px, 6vw, 52px); line-height: 1.1; letter-spacing: -.03em; }
-.rs-title { margin-top: 6px; font-size: 18px; color: var(--accent); font-weight: 600; }
-[data-theme="blueprint"] .rs-title { font-family: var(--mono); font-size: 15px; font-weight: 500; }
+.rs-name { font-family: var(--ld-display); font-weight: 800; font-size: clamp(32px, 6vw, 50px); line-height: 1.1; letter-spacing: -.035em; }
+.rs-title { margin-top: 6px; font-size: 17px; color: var(--ld-brand-text); font-weight: 600; }
 .rs-meta { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 20px; font-size: 14px; align-content: start; }
 .rs-meta li { display: flex; gap: 7px; min-width: 0; align-items: baseline; }
-.rs-k { flex: none; font: 12px var(--mono); color: var(--muted); }
-.rs-sum { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--soft-line); font-size: 15px; line-height: 1.8; color: var(--muted); max-width: none; }
+.rs-k { flex: none; font: 12px var(--mono); color: var(--ld-muted); }
+.rs-sum { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ld-soft-line); font-size: 15px; line-height: 1.8; color: var(--ld-muted); max-width: none; }
 @container (min-width: 820px) {
   .rs-head-top.has-meta { grid-template-columns: minmax(220px, auto) minmax(0, 1fr); gap: 16px 24px; align-items: center; }
   .rs-id { max-width: 360px; }
-  .rs-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; padding-left: 24px; border-left: 1px solid var(--soft-line); }
+  .rs-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; padding-left: 24px; border-left: 1px solid var(--ld-soft-line); }
 }
 @container (min-width: 960px) {
   .rs-meta { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px 20px; }
 }
 
 .rs-sec { margin-top: 32px; }
-.rs-h { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: var(--display-weight); font-size: 22px; letter-spacing: -.01em; margin-bottom: 14px; }
-[data-theme="blueprint"] .rs-h { font-size: 15px; letter-spacing: .02em; }
-[data-theme="blueprint"] .rs-h::before { content: "//"; color: var(--accent); }
-.rs-h::after { content: ""; flex: 1; height: 1px; background: var(--soft-line); }
+.rs-h { display: flex; align-items: center; gap: 12px; font-family: var(--ld-display); font-weight: 700; font-size: 20px; letter-spacing: -.015em; margin-bottom: 14px; }
+.rs-h::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ld-brand); flex: none; }
+.rs-h::after { content: ""; flex: 1; height: 1px; background: var(--ld-soft-line); }
 
-.rs-tl { list-style: none; position: relative; margin-left: 6px; padding-left: 20px; border-left: 1px solid var(--line); }
+.rs-tl { list-style: none; position: relative; margin-left: 6px; padding-left: 20px; border-left: 1px solid var(--ld-line); }
 .rs-job { position: relative; padding-bottom: 24px; }
 .rs-job:last-child { padding-bottom: 0; }
-.rs-job::before { content: ""; position: absolute; left: -26px; top: 6px; width: 9px; height: 9px; background: var(--bg); border: 2px solid var(--accent); }
-[data-theme="paper"] .rs-job::before { border-radius: 50%; }
+.rs-job::before { content: ""; position: absolute; left: -25.5px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--ld-card); border: 2px solid var(--ld-brand); }
 .rs-jobtop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.rs-when { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
-.rs-co { font-size: 17px; }
-.rs-role { font-size: 14px; color: var(--muted); }
+.rs-when { font: 12px var(--mono); color: var(--ld-muted); white-space: nowrap; }
+.rs-co { font-size: 17px; font-weight: 700; }
+.rs-role { font-size: 14px; color: var(--ld-muted); }
 .rs-bl { list-style: none; margin-top: 8px; display: grid; gap: 4px; font-size: 14.5px; line-height: 1.75; }
 .rs-bl li { position: relative; padding-left: 16px; }
-.rs-bl li::before { content: ""; position: absolute; left: 2px; top: .8em; width: 5px; height: 5px; background: var(--accent); }
-[data-theme="paper"] .rs-bl li::before { border-radius: 50%; }
+.rs-bl li::before { content: ""; position: absolute; left: 2px; top: .8em; width: 5px; height: 5px; border-radius: 50%; background: var(--ld-brand); }
 
 .rs-projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.rs-proj { padding: 16px; border: 1px solid var(--soft-line); min-width: 0; }
-[data-theme="paper"] .rs-proj { border-width: 2px 0 0; border-color: var(--line); padding: 14px 0 0; }
-.rs-pname { font-size: 16px; line-height: 1.4; }
-.rs-client { margin-top: 4px; font-size: 13px; display: flex; gap: 8px; color: var(--muted); }
-.rs-desc { margin-top: 8px; font-size: 14px; line-height: 1.7; color: var(--muted); white-space: pre-line; }
+.rs-proj { padding: 18px; border: 1px solid var(--ld-soft-line); border-radius: var(--ld-radius-md); background: color-mix(in srgb, var(--ld-panel) 45%, transparent); min-width: 0; }
+.rs-pname { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.rs-client { margin-top: 4px; font-size: 13px; display: flex; gap: 8px; color: var(--ld-muted); }
+.rs-desc { margin-top: 8px; font-size: 14px; line-height: 1.7; color: var(--ld-muted); white-space: pre-line; }
 .rs-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.rs-chips li { padding: 1px 8px; border: 1px solid var(--soft-line); font: 12px var(--mono); color: var(--muted); }
+.rs-chips li { padding: 2px 9px; border: 1px solid var(--ld-soft-line); border-radius: var(--ld-radius-pill); background: var(--ld-card); font: 12px var(--mono); color: var(--ld-muted); }
 .rs-proj .rs-bl { font-size: 14px; }
 
 .rs-skills { display: grid; gap: 0; }
-.rs-skills div { display: grid; grid-template-columns: minmax(84px, 128px) minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid var(--soft-line); font-size: 14.5px; line-height: 1.7; }
-.rs-skills dt { font: 600 13px var(--mono); color: var(--accent); padding-top: 2px; }
+.rs-skills div { display: grid; grid-template-columns: minmax(84px, 128px) minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid var(--ld-soft-line); font-size: 14.5px; line-height: 1.7; }
+.rs-skills dt { font: 600 13px var(--mono); color: var(--ld-brand-text); padding-top: 2px; }
 @media (max-width: 520px) { .rs-skills div { grid-template-columns: 1fr; gap: 2px; } .rs-meta { grid-template-columns: 1fr; } }
-.rf-lock { display: inline-flex; vertical-align: -1px; margin-left: 4px; color: var(--muted); opacity: .8; }
+.rf-lock { display: inline-flex; vertical-align: -1px; margin-left: 4px; color: var(--ld-muted); opacity: .8; }
 
 /* 打印：A4，白底黑字；单列流畅分页，隐藏顶栏、页脚、操作栏 */
 @page { size: A4; margin: 12mm 14mm; }
 @media print {
   :root, [data-theme] {
-    --bg: #fff; --fg: #111; --muted: #444; --line: #111; --soft-line: #ccc;
-    --accent: #111; --card: #fff; --panel: #fff; --card-hover: #fff;
-    --display: var(--sans); --display-weight: 700;
+    --ld-bg: #fff; --ld-fg: #111; --ld-muted: #444; --ld-line: #111; --ld-soft-line: #ccc;
+    --ld-brand: #111; --ld-brand-text: #111; --ld-card: #fff; --ld-panel: #fff; --ld-card-hover: #fff;
+    --ld-display: var(--sans); --ld-display-weight: 700;
   }
-  html, body, [data-theme="blueprint"] body {
+  html, body, [data-theme="dark"] body {
     background: #fff !important;
+    background-image: none !important;
     color: #111 !important;
     min-height: 0 !important;
     height: auto !important;
@@ -86,11 +90,10 @@
   .top, footer, .rs-bar, .rd-fab, .ui-toasts { display: none !important; }
   .wrap { max-width: none; padding: 0; }
   .rs-main { padding: 0; }
-  .rs, [data-theme="blueprint"] .rs { max-width: none; padding: 0; border: 0; background: #fff; }
-  [data-theme="blueprint"] .rs::before, [data-theme="blueprint"] .rs::after { display: none; }
+  .rs { max-width: none; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
 
   /* 页头与基本信息 */
-  .rs-head, [data-theme="blueprint"] .rs-head {
+  .rs-head {
     container-type: normal;
     padding-bottom: 10pt;
     border-bottom: 1.5pt solid #111;
@@ -100,7 +103,7 @@
   .rs-head-top, .rs-head-top.has-meta { display: block; }
   .rs-id { max-width: none; }
   .rs-name { font-size: 20pt; line-height: 1.15; letter-spacing: -.02em; color: #000; }
-  .rs-title, [data-theme="blueprint"] .rs-title {
+  .rs-title {
     margin-top: 3pt;
     font-family: var(--sans);
     font-size: 11pt;
@@ -130,7 +133,7 @@
 
   /* 区块与标题：防孤行标题，块级流式排布避免 Grid/Flex 断页异常 */
   .rs-sec { margin-top: 12pt; }
-  .rs-h, [data-theme="blueprint"] .rs-h {
+  .rs-h {
     display: block;
     font-family: var(--sans);
     font-size: 11.5pt;
@@ -145,7 +148,7 @@
     break-inside: avoid;
     page-break-inside: avoid;
   }
-  .rs-h::after, [data-theme="blueprint"] .rs-h::before { display: none; }
+  .rs-h::before, .rs-h::after { display: none; }
 
   /* 工作经历 */
   .rs-tl { margin-left: 4pt; padding-left: 12pt; border-left: 0.75pt solid #888; }
@@ -155,7 +158,7 @@
     page-break-inside: avoid;
   }
   .rs-job:last-child { padding-bottom: 0; }
-  .rs-job::before, [data-theme="paper"] .rs-job::before {
+  .rs-job::before {
     left: -15.5pt;
     top: 4.5pt;
     width: 6pt;
@@ -187,7 +190,7 @@
     widows: 3;
   }
   .rs-bl li:first-child { margin-top: 0; }
-  .rs-bl li::before, [data-theme="paper"] .rs-bl li::before {
+  .rs-bl li::before {
     left: 1pt;
     top: .62em;
     width: 3.5pt;
@@ -222,16 +225,18 @@
 
   /* 项目经历：单列块级排布，允许长项目在要点间自然分页，避免整块推页产生空白页 */
   .rs-projects { display: block; }
-  .rs-proj, [data-theme="paper"] .rs-proj {
+  .rs-proj {
     display: block;
     border: 0;
+    border-radius: 0;
+    background: #fff;
     border-top: 0.75pt solid #bbb;
     padding: 8pt 0 0;
     margin-top: 9pt;
     break-inside: auto;
     page-break-inside: auto;
   }
-  .rs-proj:first-child, [data-theme="paper"] .rs-proj:first-child {
+  .rs-proj:first-child {
     border-top: 0;
     padding-top: 0;
     margin-top: 0;
@@ -274,6 +279,7 @@
   .rs-chips li {
     padding: 1pt 5pt;
     border: 0.5pt solid #aaa;
+    border-radius: 0;
     font-size: 7.8pt;
     line-height: 1.35;
     color: #222;

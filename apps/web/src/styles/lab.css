@@ -7,67 +7,69 @@
   padding: 52px 0 0;
 }
 .lb-eyebrow {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: .22em;
-  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  color: var(--ld-brand-text);
 }
 .lb-mark {
-  width: 26px;
-  height: 1px;
-  background: var(--accent);
+  width: 24px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--ld-brand);
 }
 .lb-hero h1 {
-  margin-top: 18px;
-  font-family: var(--display);
-  font-weight: var(--display-weight);
-  font-size: clamp(64px, 10vw, 120px);
-  line-height: .9;
-  letter-spacing: -.06em;
-}
-[data-theme="blueprint"] .lb-hero h1 {
-  font-family: var(--mono);
-  font-weight: 500;
-  font-size: clamp(54px, 8vw, 96px);
-  letter-spacing: -.03em;
+  margin-top: 16px;
+  font-family: var(--ld-display);
+  font-weight: 800;
+  font-size: clamp(54px, 9.5vw, 108px);
+  line-height: .94;
+  letter-spacing: -.05em;
 }
 .lb-lead {
   max-width: 36em;
-  margin-top: 22px;
+  margin-top: 20px;
   font-size: 15px;
-  line-height: 1.9;
-  color: var(--muted);
+  line-height: 1.85;
+  color: var(--ld-muted);
 }
 
 .lb-stats {
   display: grid;
   align-self: end;
-  border-top: 1px solid var(--soft-line);
+  background: var(--ld-card);
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-card);
+  box-shadow: var(--ld-shadow-card);
+  padding: 4px 18px;
 }
 .lb-stats div {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--soft-line);
+  padding: 12px 0;
+  border-top: 1px solid var(--ld-soft-line);
 }
+.lb-stats div:first-child { border-top: 0; }
 .lb-stats dt {
   font-family: var(--mono);
   font-size: 11px;
-  color: var(--muted);
+  color: var(--ld-muted);
 }
 .lb-stats dd {
   font-family: var(--mono);
   font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .lb-grid {
-  margin-top: 44px;
+  margin-top: 40px;
   padding-bottom: 16px;
 }
 
@@ -82,25 +84,8 @@
 
 @media (max-width: 760px) {
   .lb-main { padding-top: 20px; }
-  .lb-hero { padding-top: 36px; gap: 24px; }
-  .lb-hero h1 { font-size: clamp(56px, 18vw, 84px); }
-  [data-theme="blueprint"] .lb-hero h1 { font-size: clamp(50px, 15vw, 76px); }
-  .lb-lead { margin-top: 16px; font-size: 14px; }
-  .lb-stats {
-    grid-template-columns: 1fr;
-    border-bottom: 0;
-  }
-  .lb-stats div {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 16px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--soft-line);
-  }
-  .lb-stats div + div {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .lb-stats div:last-child { border-bottom: 0; }
-  .lb-grid { margin-top: 30px; }
+  .lb-hero { padding-top: 32px; gap: 24px; }
+  .lb-hero h1 { font-size: clamp(48px, 16vw, 76px); }
+  .lb-lead { margin-top: 14px; font-size: 14px; }
+  .lb-grid { margin-top: 28px; }
 }

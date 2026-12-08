@@ -1,17 +1,49 @@
 /* 公开主页简介区。Intro.astro 和设置页的主页预览共用。 */
 .intro { padding: 72px 0 48px; display: grid; gap: 32px; }
 @media (min-width: 900px) { .intro { grid-template-columns: 7fr 5fr; align-items: end; gap: 48px; } }
-.intro h1 { font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(38px, 5.4vw, 72px); line-height: 1.05; letter-spacing: -.03em; }
-[data-theme="paper"] .intro h1 { letter-spacing: -.045em; }
-.intro h1 em { font-style: normal; color: var(--accent); white-space: nowrap; }
-.intro p { font-size: 17px; line-height: 1.75; color: var(--muted); max-width: 34em; margin-top: 20px; }
-.intro-side { display: grid; gap: 0; border-top: 1px solid var(--soft-line); }
-.intro-side div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--soft-line); font-size: 14px; }
-.intro-side dt { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
-.intro-side dd { text-align: right; }
+.intro-copy { min-width: 0; }
+.coord-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ld-brand); box-shadow: 0 0 8px color-mix(in oklch, var(--ld-brand) 60%, transparent); }
+.intro h1 { font-family: var(--ld-display); font-weight: 800; font-size: clamp(38px, 5.4vw, 70px); line-height: 1.06; letter-spacing: -0.04em; }
+.intro h1 em { font-style: normal; color: var(--ld-brand-text); white-space: nowrap; }
+.intro p { font-size: 16.5px; line-height: 1.75; color: var(--ld-muted); max-width: 34em; margin-top: 20px; }
+
+.intro-side {
+  display: grid;
+  gap: 0;
+  background: var(--ld-card);
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-card);
+  box-shadow: var(--ld-shadow-card);
+  padding: 6px 20px;
+}
+.intro-side div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid var(--ld-soft-line); font-size: 14px; }
+.intro-side div:first-child { border-top: 0; }
+.intro-side dt { font-family: var(--mono); font-size: 12px; color: var(--ld-muted); flex: none; }
+.intro-side dd { text-align: right; color: var(--ld-fg); font-weight: 500; }
+
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-.cta a { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border: 1px solid var(--line); font-size: 14px; }
-.cta a.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.cta a:hover { border-color: var(--accent); }
-.cta a:not(.primary):hover { color: var(--accent); }
+.cta a {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--ld-line);
+  border-radius: var(--ld-radius-md);
+  background: var(--ld-card);
+  color: var(--ld-fg);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--ld-shadow-tactile);
+  transition: border-color .15s, background-color .15s, color .15s, transform .1s;
+}
+.cta a:active { transform: scale(0.98); }
+.cta a.primary {
+  background: var(--ld-brand);
+  color: var(--ld-brand-fg);
+  border-color: var(--ld-brand);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.cta a.primary:hover { filter: brightness(1.04); }
+.cta a:not(.primary):hover { background: var(--ld-card-hover); border-color: color-mix(in srgb, var(--ld-brand) 55%, var(--ld-line)); color: var(--ld-brand-text); }
 @media (max-width: 899px) { .intro { padding: 40px 0 32px; } }

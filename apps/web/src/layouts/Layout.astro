@@ -15,7 +15,7 @@ const umamiId = (import.meta.env.PUBLIC_UMAMI_WEBSITE_ID ?? "").trim();
 const umami = analytics && !noindex && umamiSrc !== "" && umamiId !== "";
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme="paper">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,12 +24,26 @@ const umami = analytics && !noindex && umamiSrc !== "" && umamiId !== "";
 {description && <meta name="description" content={description}>}
 {umami && <script is:inline defer src={umamiSrc} data-website-id={umamiId}></script>}
 <script is:inline>
-  window.resolveTheme = function (mode) {
-    if (mode === 'paper' || mode === 'blueprint') return mode;
-    var h = new Date().getHours();
-    return h >= 6 && h < 18 ? 'paper' : 'blueprint';
+  window.normalizeThemeMode = function (mode) {
+    if (mode === 'paper') return 'light';
+    if (mode === 'blueprint') return 'dark';
+    return mode === 'light' || mode === 'dark' || mode === 'auto' ? mode : 'auto';
   };
-  document.documentElement.dataset.theme = resolveTheme(new URLSearchParams(location.search).get('theme') || localStorage.getItem('themeMode') || 'auto');
+  window.resolveTheme = function (mode) {
+    var m = window.normalizeThemeMode(mode);
+    if (m === 'light' || m === 'dark') return m;
+    var h = new Date().getHours();
+    return h >= 6 && h < 18 ? 'light' : 'dark';
+  };
+  window.applyThemeAttr = function (t) {
+    var root = document.documentElement;
+    root.dataset.theme = t;
+    root.classList.toggle('dark', t === 'dark');
+    root.style.colorScheme = t;
+  };
+  window.applyThemeAttr(
+    window.resolveTheme(new URLSearchParams(location.search).get('theme') || localStorage.getItem('themeMode') || 'auto')
+  );
 </script>
 </head>
 <body>

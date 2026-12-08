@@ -1,7 +1,7 @@
 // 控制台脚本。书签、热点、服务器状态全部在运行时从 API 取，构建产物里不含任何这类数据。
 import { startFlowField } from "../flowfield";
 import { getProfile } from "./topbar";
-import { esc, initialOf, initials, safeAvatar, safeUrl } from "./common";
+import { esc, initialOf, safeAvatar, safeUrl } from "./common";
 import { bookmarkCmds, loadBookmarks } from "./bookmarks";
 import { startServerCard } from "./server";
 import { startResumeCard } from "./resume-card";
@@ -29,13 +29,14 @@ function tick() {
 }
 tick(); setInterval(tick, 1000);
 
-/* 搜索（默认 Bing） */
+/* 搜索（默认 Bing；引擎标签由 WatermelonEngineTabs React 岛驱动） */
 let engine = localStorage.getItem("engineName") || "Bing";
 if (!ENGINES.some(([n]) => n === engine)) engine = "Bing";
-function renderEngines() { $("#engines").innerHTML = ENGINES.map(([n]) => `<button type="button" data-n="${n}" aria-pressed="${n === engine}">${n}</button>`).join(""); }
-$("#engines").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button"); if (!b) return; engine = b.dataset.n!; localStorage.setItem("engineName", engine); renderEngines(); $("#q").focus(); });
+window.addEventListener("lumen:engine-change", (e) => {
+  const next = (e as CustomEvent<{ engine?: string }>).detail?.engine;
+  if (next && ENGINES.some(([n]) => n === next)) engine = next;
+});
 $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $<HTMLInputElement>("#q").value.trim(); if (!q) return; window.open(ENGINES.find(([n]) => n === engine)![1] + encodeURIComponent(q), "_blank", "noopener"); });
-renderEngines();
 
 /* AI 热点滚动 */
 const safeHot = (u: string) => (/^https?:\/\//i.test(u) ? u : "https://aihot.news/hot");
@@ -78,8 +79,8 @@ getProfile().then((p) => {
   else $("#pf-initial").textContent = initialOf(p.name);
 });
 
-/* 命令面板 */
-const MODE_NAMES: Record<string, string> = { auto: "自动", paper: "白纸", blueprint: "蓝图" };
+/* 命令面板（由 WatermelonCommandPalette React 岛渲染，这里同步命令列表并响应 / 聚焦） */
+const MODE_NAMES: Record<string, string> = { auto: "自动", light: "浅色", dark: "深色" };
 const setMode = (k: string) => (window as any).setThemeMode(k);
 let CMDS: Cmd[] = [];
 function buildCmds() {
@@ -91,34 +92,15 @@ function buildCmds() {
     { name: "公开主页", group: "页面", run: () => { location.href = "/"; } },
     { name: "管理试验场", group: "页面", run: () => { location.href = "/console/lab"; } },
   ];
+  (window as any).__lumenGetCmds = () => CMDS;
+  window.dispatchEvent(new CustomEvent("lumen:cmds-updated"));
 }
 buildCmds();
-let sel = 0, shown: Cmd[] = [];
-function renderPalette() {
-  const q = $<HTMLInputElement>("#pq").value.trim().toLowerCase();
-  shown = CMDS.filter((c) => !q || (c.name + " " + c.group + " " + (c.keys || "")).toLowerCase().includes(q)).slice(0, 12);
-  sel = Math.min(sel, Math.max(shown.length - 1, 0));
-  $("#plist").innerHTML = shown.length ? shown.map((c, i) =>
-    `<li role="option" data-i="${i}" aria-selected="${i === sel}"><span class="ico">${esc(initials(c.name.replace("主题：", "")))}</span><span class="nm">${esc(c.name)}</span><span class="grp">${esc(c.group)}</span></li>`).join("")
-    : `<li class="palette-empty">没有匹配项</li>`;
-}
-function openPalette() { $("#palette").classList.add("open"); $<HTMLInputElement>("#pq").value = ""; sel = 0; renderPalette(); $("#pq").focus(); }
-function closePalette() { $("#palette").classList.remove("open"); }
-function runSel(i: number) { const c = shown[i]; if (!c) return; closePalette(); c.run(); }
-$("#openPalette").addEventListener("click", openPalette);
-$("#pq").addEventListener("input", () => { sel = 0; renderPalette(); });
-$("#plist").addEventListener("click", (e) => { const li = (e.target as HTMLElement).closest("li[data-i]") as HTMLElement | null; if (li) runSel(Number(li.dataset.i)); });
-$("#palette").addEventListener("click", (e) => { if ((e.target as HTMLElement).id === "palette") closePalette(); });
+$("#openPalette").addEventListener("click", () => {
+  window.dispatchEvent(new CustomEvent("lumen:open-palette"));
+});
 document.addEventListener("keydown", (e) => {
-  const open = $("#palette").classList.contains("open");
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); open ? closePalette() : openPalette(); return; }
-  if (open) {
-    if (e.key === "Escape") closePalette();
-    else if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % Math.max(shown.length, 1); renderPalette(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(shown.length, 1); renderPalette(); }
-    else if (e.key === "Enter") { e.preventDefault(); runSel(sel); }
-    return;
-  }
+  if ((window as any).__lumenPaletteOpen) return;
   if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) { e.preventDefault(); $("#q").focus(); }
 });
 

@@ -36,8 +36,8 @@ const consoleHtml = [];
   }
 })(consoleDest);
 
-const chunkImports = (text) => [...text.matchAll(/["']\.\/([A-Za-z0-9._-]+\.(?:js|css))["']/g)].map((m) => m[1]);
-const htmlAssets = (file) => [...readFileSync(file, "utf8").matchAll(/\/_astro\/([A-Za-z0-9._-]+)/g)].map((m) => m[1]);
+const chunkImports = (text) => [...text.matchAll(/["']\.\/([A-Za-z0-9._$@-]+\.(?:js|css))["']/g)].map((m) => m[1]);
+const htmlAssets = (file) => [...readFileSync(file, "utf8").matchAll(/\/_astro\/([A-Za-z0-9._$@-]+)/g)].map((m) => m[1]);
 
 /** 从一组入口文件出发，收集它们直接或间接引用的 _astro 文件 */
 function closure(entries) {
@@ -135,7 +135,7 @@ for (const r of labIndex.routes) {
 for (const file of consoleHtml) {
   const html = readFileSync(file, "utf8");
   if (html.includes("/_astro/")) fail(`${file} 仍然引用公开目录的 /_astro/`);
-  for (const m of html.matchAll(/\/console\/_assets\/([A-Za-z0-9._-]+)/g)) {
+  for (const m of html.matchAll(/\/console\/_assets\/([A-Za-z0-9._$@-]+)/g)) {
     if (!existsSync(resolve(privateAssets, m[1]))) fail(`${file} 引用的 _assets/${m[1]} 不存在`);
   }
 }

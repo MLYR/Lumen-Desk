@@ -1,6 +1,6 @@
 # 项目进度
 
-更新日期：2026-11-27。任务编号对应 `ROADMAP.md`。完成或变更任务时更新本文。
+更新日期：2026-12-08。任务编号对应 `ROADMAP.md`。完成或变更任务时更新本文。
 
 ## 1. 当前状态
 
@@ -28,6 +28,14 @@
 | P4 增强 | 7 / 7 | 全部完成：Umami、Uptime Kuma、书签管理（P2.8）、控制台脚本私有化、AIHOT 今日日报（P4-3）、Open-Meteo IP 定位天气小组件（P4-4）、GitHub 贡献热力图（P4-5） |
 
 ## 2. 已完成
+
+### Watermelon UI 全站集成与浅/深双主题改造（2026-12-08）
+
+- **前端底座与注册表接入**（`apps/web/package.json`、`astro.config.mjs`、`tsconfig.json`、`components.json`、`src/lib/utils.ts`、`src/styles/vendor/shadcn-tailwind.css`）：接入 `@astrojs/react`、`react@19`、`tailwindcss@4`、`@tailwindcss/vite`、`tw-animate-css`、`motion`（`LazyMotion` + `domAnimation` 轻量模式）、`lucide-react`、`clsx`、`tailwind-merge`、`class-variance-authority`；配置 `@/` 路径别名与 `@watermelon`（`https://registry.watermelon.sh/r/{name}.json`）shadcn 注册表，支持后续通过 `npx shadcn@latest add @watermelon/<组件名>` 直接引入组件。
+- **浅/深双主题替代旧白纸/蓝图体系**（`apps/web/src/layouts/Layout.astro`、`src/scripts/theme.js`、`src/styles/theme.css`、`src/scripts/flowfield.ts`）：以 Watermelon UI 原版浅/深双色风格（`light` / `dark`，`auto` 保持 06:00–18:00 浅色、其余深色）替换原有 `paper` / `blueprint` 主题；内联脚本与 `theme.js` 同步维护 `data-theme`、`html.dark` 与 `colorScheme` 并自动迁移旧 `paper`/`blueprint` 缓存与 `?theme=` 参数；`theme.css` 保留标准 shadcn/Watermelon 变量并以 `--ld-*` 桥接变量放入 `@layer base` / `@layer components`，彻底避免与 Tailwind v4 工具类或变量名碰撞；全站保留系统字体栈（不加载外部 Web 字体）。
+- **Watermelon 交互 React 岛与 UI 原语**（`src/components/ui/{button,badge,card}.tsx`、`src/components/watermelon/{WatermelonThemeSwitch,WatermelonRotatingHeadline,CopyConfirmBadge}.tsx`、`src/components/console/{WatermelonEngineTabs,WatermelonCommandPalette}.tsx`）：上线物理弹簧分段主题切换器（`ThemeSwitch.astro`）、Hero 标题垂直模糊轮播词（`Intro.astro`）、控制台搜索引擎胶囊标签与 `⌘K` 命令面板（`console.astro` + `src/scripts/console/main.ts`），均支持 `prefers-reduced-motion`；同步扩展 `apps/web/scripts/split-private.mjs` chunk 字符集并确保控制台 React 岛全部隔离至 `dist-private/console/_assets/`。
+- **全站样式统一升级**（`apps/web/src/styles/*.css`、`components/{Resume,LabGrid}.astro`、`pages/{login,blog,console}.astro`）：15 份公开与控制台样式表统一迁移至 `--ld-*` 与圆角 Bento 卡片、毛玻璃弹层和电光青柠交互规范，显式恢复 `.prose` 列表符号（防止 Tailwind v4 Preflight 清除），并完整保留 `/resume/` A4 白底黑字打印样式。
+- **验证**：`pnpm -r test` 17 个文件 177 项测试全部通过；`tsc -p apps/web/tsconfig.json --noEmit` 0 错误；`pnpm -r build` 通过（`check-size.mjs` 全部达标，首页 `/` 含全部 `<astro-island>` React/Motion 闭包实测 gzip 139.61 KB 低于 200 KB 预算，公开 `dist/` 0 处 `/api/private` 泄漏，控制台 29 个静态资源隔离进 `dist-private/console/_assets/`）；无头 Chrome 在 `light` / `dark` 双主题 × `1440×900` / `375×812` 双视口下检查全站 10 个页面（40 组用例）及主题/引擎/命令面板交互，全部零横向溢出、零错误（修复了首轮检查发现的窄屏主题切换器文字溢出与简历日期列折行）。
 
 ### P1.5-4 Session Cookie 升级为 `__Host-` 前缀与进度文档收尾（2026-11-27）
 
@@ -225,8 +233,8 @@
 | 原方案 | 实际 | 原因 |
 | --- | --- | --- |
 | 项目名「航点 Waypoint」 | 「拾光台 Lumen Desk」 | 用户用这个名字建了仓库 |
-| Tailwind v4 | 纯 CSS | 原型是纯 CSS，直接迁移最保真，体积也更小 |
-| React 岛 | 原生 `<script>` | 目前交互都很简单，不需要框架 |
+| Tailwind v4 | 纯 CSS → **Tailwind CSS v4**（2026-12-08） | MVP 阶段为保真原型使用纯 CSS；2026-12-08 集成 Watermelon UI 时引入 Tailwind v4 与 shadcn/Watermelon 语义变量体系，并替换原白纸/蓝图双主题为浅/深双色风格 |
+| React 岛 | 原生 `<script>` → **按需 React 19 岛**（2026-12-08） | 初期交互简单用原生脚本；2026-12-08 引入 `@astrojs/react` + `motion`（`LazyMotion`），仅在主题切换、Hero 标题动效、控制台引擎切换与 `⌘K` 命令面板按需挂载 React 岛，其余页面保持静态轻量 |
 | SQLite（better-sqlite3） | Node 自带 `node:sqlite` | 无原生编译依赖，镜像更简单；需要 Node ≥ 22.13，启动时会打一条 experimental 警告 |
 | 服务器状态卡显示带宽 | 显示 CPU、内存、磁盘、负载、运行时长 | 带宽没有现成数据源，见 P1.5-10 |
 | 博客用 MDX，构建期生成 | 文章存 SQLite，api 渲染 | 用户要在线写，在线写的文章进不了构建 |

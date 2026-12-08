@@ -1,4 +1,4 @@
-// 试验场：流场粒子（Canvas 2D）。控制台那张演示卡和 /lab/flow-field/ 共用这一份实现。
+// 试验场：流场粒子（Canvas 2D）。控制台那张演示卡共用这一份实现。
 //
 // 用法：
 //   const flow = startFlowField(canvas, { count: 700, speed: 1, trail: 0.08, paused: false });
@@ -28,11 +28,11 @@ export interface FlowFieldHandle {
 const DEFAULTS: Required<FlowFieldOptions> = { count: 240, speed: 1, trail: 0.08, paused: false };
 
 export function startFlowField(cv: HTMLCanvasElement, init: FlowFieldOptions | number = {}): FlowFieldHandle {
-  const ctx = cv.getContext("2d", { alpha: false });
+  const rawCtx = cv.getContext("2d", { alpha: false });
   const opts = { ...DEFAULTS, ...(typeof init === "number" ? { count: init } : init) };
 
   // 拿不到 2D 上下文时返回一个空壳，调用方不用判空。
-  if (!ctx) {
+  if (!rawCtx) {
     return {
       setOptions() {},
       pause() {},
@@ -43,6 +43,7 @@ export function startFlowField(cv: HTMLCanvasElement, init: FlowFieldOptions | n
       isPaused: () => true,
     };
   }
+  const ctx = rawCtx;
 
   const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
   const pts: { x: number; y: number }[] = [];
@@ -51,15 +52,15 @@ export function startFlowField(cv: HTMLCanvasElement, init: FlowFieldOptions | n
   let t = 0;
   let raf = 0;
   let paused = opts.paused;
-  let bg = "#ffffff";
-  let accent = "#111111";
+  let bg = "#f4f4f5";
+  let accent = "#65a30d";
   let destroyed = false;
 
-  /** 主题切换后 --bg / --accent 会变，每帧读 getComputedStyle 太贵，只在需要时读一次。 */
+  /** 主题切换后 --ld-flow-bg / --ld-flow-accent 会变，只在需要时读一次。 */
   function readColors() {
-    const cs = getComputedStyle(document.body);
-    bg = cs.getPropertyValue("--bg").trim() || bg;
-    accent = cs.getPropertyValue("--accent").trim() || accent;
+    const cs = getComputedStyle(document.documentElement);
+    bg = cs.getPropertyValue("--ld-flow-bg").trim() || cs.getPropertyValue("--ld-bg").trim() || bg;
+    accent = cs.getPropertyValue("--ld-flow-accent").trim() || cs.getPropertyValue("--ld-brand").trim() || accent;
   }
 
   function ensureParticles() {
@@ -79,7 +80,7 @@ export function startFlowField(cv: HTMLCanvasElement, init: FlowFieldOptions | n
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.globalAlpha = 0.72;
+    ctx.globalAlpha = 0.78;
     ctx.fillStyle = accent;
     const speed = 0.9 * opts.speed;
     for (const p of pts) {
@@ -136,12 +137,12 @@ export function startFlowField(cv: HTMLCanvasElement, init: FlowFieldOptions | n
   const onResize = new ResizeObserver(() => size());
   onResize.observe(cv);
 
-  // 主题切换（自动跟随时是 data-theme 变化）后重取颜色，暂停状态下重画一帧。
+  // 主题切换（data-theme 或 class="dark" 变化）后重取颜色，暂停状态下重画一帧。
   const onTheme = new MutationObserver(() => {
     readColors();
     if (paused) still();
   });
-  onTheme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  onTheme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
 
   const onVisibility = () => {
     if (document.hidden) stop();

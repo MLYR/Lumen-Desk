@@ -9,13 +9,15 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/api/package.json apps/api/
 
 FROM base AS build
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter api
+ARG NPM_REGISTRY=https://registry.npmjs.org
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store npm_config_registry="$NPM_REGISTRY" npm_config_update_notifier=false pnpm install --frozen-lockfile --filter api
 COPY apps/api/tsconfig.json apps/api/
 COPY apps/api/src apps/api/src
 RUN pnpm --filter api build
 
 FROM base AS prod-deps
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --prod --filter api
+ARG NPM_REGISTRY=https://registry.npmjs.org
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store npm_config_registry="$NPM_REGISTRY" npm_config_update_notifier=false pnpm install --frozen-lockfile --prod --filter api
 
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production PORT=3000 DATA_DIR=/data SHELL_DIR=/srv/shell

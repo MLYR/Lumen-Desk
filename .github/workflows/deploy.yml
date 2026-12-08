@@ -129,7 +129,7 @@ jobs:
           # pnpm 装依赖 7 秒，现场构建整个流程反而更快。只传构建需要的那几个文件。
           tar -czf "$RUNNER_TEMP/api-src.tar.gz" \
             package.json pnpm-workspace.yaml pnpm-lock.yaml \
-            apps/api/package.json apps/api/tsconfig.json apps/api/src
+            apps/api/Dockerfile apps/api/package.json apps/api/tsconfig.json apps/api/src
           scp "${SCP_OPTS[@]}" deploy/Caddyfile deploy/docker-compose.yml "$TARGET:$DEPLOY_DIR/"
           scp "${SCP_OPTS[@]}" "$RUNNER_TEMP/api-src.tar.gz" "$TARGET:$DEPLOY_DIR/api-src.tar.gz"
 
@@ -145,7 +145,7 @@ jobs:
           cd "$DEPLOY_DIR"
           mkdir -p src
           tar xzf api-src.tar.gz -C src && rm -f api-src.tar.gz
-          docker compose build api
+          docker compose build --build-arg NPM_REGISTRY=https://registry.npmmirror.com api
           # 上传目录：api 容器里的 node 用户（uid 1000）要能写，caddy 只读。
           # data/ 属于 uid 1000，部署用户写不进去，所以建目录和 chown 都借 api 镜像里的 root 做，不需要 sudo。
           docker run --rm --user root --entrypoint sh -v "$DEPLOY_DIR/data:/data" lumen-desk-api:latest \

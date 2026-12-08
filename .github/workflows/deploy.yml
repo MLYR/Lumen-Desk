@@ -3,6 +3,10 @@ name: deploy
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.gitignore'
   workflow_dispatch:
 
 permissions:
@@ -19,8 +23,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      api_changed: ${{ steps.scope.outputs.api_changed }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+
+      - name: Detect API or deploy config changes
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || ! git rev-parse HEAD~1 >/dev/null 2>&1; then
+            echo "api_changed=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only HEAD~1 HEAD -- apps/api deploy package.json pnpm-lock.yaml pnpm-workspace.yaml | grep -q .; then
+            echo "api_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "api_changed=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
@@ -44,27 +66,14 @@ jobs:
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
         run: pnpm --filter web build
 
-      - name: Upload public site
+      - name: Upload web dist bundle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: web-public
-          path: apps/web/dist/
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload private console
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: web-private
-          path: apps/web/dist-private/
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload blog shell
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: web-shell
-          path: apps/web/dist-shell/
+          name: web-bundle
+          path: |
+            apps/web/dist/
+            apps/web/dist-private/
+            apps/web/dist-shell/
           if-no-files-found: error
           retention-days: 7
 
@@ -78,23 +87,11 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - name: Download public site
+      - name: Download web dist bundle
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: web-public
-          path: apps/web/dist/
-
-      - name: Download private console
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-private
-          path: apps/web/dist-private/
-
-      - name: Download blog shell
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-shell
-          path: apps/web/dist-shell/
+          name: web-bundle
+          path: apps/web/
 
       - name: Set up SSH
         env:
@@ -120,6 +117,7 @@ jobs:
           rsync -az --delete -e "$RSYNC_SSH" apps/web/dist-shell/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/web/shell/"
 
       - name: Ship config and API source
+        if: needs.build.outputs.api_changed == 'true'
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -136,6 +134,7 @@ jobs:
           scp "${SCP_OPTS[@]}" "$RUNNER_TEMP/api-src.tar.gz" "$TARGET:$DEPLOY_DIR/api-src.tar.gz"
 
       - name: Build image on the server and restart
+        if: needs.build.outputs.api_changed == 'true'
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -154,8 +153,23 @@ jobs:
           # 第三方镜像先拉好；拉失败时如果本地已有就继续用旧的。
           docker compose pull --ignore-pull-failures caddy umami umami-db uptime-kuma
           docker compose up -d --no-build --remove-orphans
-          # Caddyfile 是挂载进去的文件，只改它时 up -d 不会重建 caddy；又因为 admin off 不能 reload，所以重启一次（中断约 1 秒）。
-          docker compose restart caddy
+          # Caddyfile 和 /srv/shell/blog.html 都是挂载文件，只改它们时 up -d 不会重建容器；重启 api 和 caddy 让最新外壳与配置生效。
+          docker compose restart api caddy
+          docker compose ps
+          EOF
+
+      - name: Restart api to reload blog shell
+        if: needs.build.outputs.api_changed != 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i "$HOME/.ssh/id_deploy" -o UserKnownHostsFile="$HOME/.ssh/known_hosts" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" bash -s <<EOF
+          set -euo pipefail
+          cd "$DEPLOY_DIR"
+          # api 仅在启动时读取一次 /srv/shell/blog.html；只更新前端静态外壳时必须重启 api 以加载新的 CSS/JS 哈希。
+          docker compose restart api
           docker compose ps
           EOF
 
